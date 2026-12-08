@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discover, compare and vote for the best games, AI tools, brands, companies and more on TopPick.">
+  <meta name="theme-color" content="#0b0c10">
+  <title>TopPick — Discover the best of everything</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement"><span class="live-dot"></span> THE INTERNET'S PICKS, IN ONE PLACE <span class="announcement-right">Discover something great <span aria-hidden="true">↗</span></span></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="TopPick home"><span class="brand-mark">T</span><span>top<span class="brand-accent">pick</span><i>.</i></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="#explore">Explore</a><a href="#trending">Trending</a><a href="#how-it-works">How it works</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="themeToggle" aria-label="Toggle light mode" title="Toggle theme">☼</button>
+      <a class="submit-link" href="#community">Submit a pick <span>↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT FAVOURITE STARTS HERE</div>
+        <h1>Find your next<br><span class="gradient-text">top pick.</span></h1>
+        <p class="hero-copy">The best of everything, picked by people who know.<br>Explore what's worth your time.</p>
+        <form class="search-wrap" id="searchForm">
+          <span class="search-icon">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search games, AI tools, brands..." autocomplete="off" aria-label="Search TopPick">
+          <kbd>↵</kbd>
+          <button type="submit">Search</button>
+        </form>
+        <div class="popular-searches"><span>Popular:</span><button data-search="AI">AI tools</button><button data-search="games">Games</button><button data-search="fashion">Fashion</button><button data-search="companies">Companies</button></div>
+      </div>
+      <div class="hero-side" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="floating-card card-main"><div class="float-label">COMMUNITY FAVOURITE</div><div class="float-icon purple">✦</div><div class="float-title">The next big thing?</div><div class="float-sub">You help decide.</div><div class="float-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="float-footer"><span>TOPPICK COMMUNITY</span><span>✳ LIVE PICKS</span></div></div>
+        <div class="floating-card card-small"><span class="small-icon">♛</span><div><b>People's choice</b><small>Your vote counts.</small></div><span class="small-arrow">↗</span></div>
+        <div class="hero-spark spark-a">✳</div><div class="hero-spark spark-b">✦</div>
+      </div>
+      <div class="hero-bottom"><span>01 — DISCOVER</span><span>02 — COMPARE</span><span>03 — VOTE</span><span class="scroll-note">SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="section categories-section" id="explore">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE YOUR INTERESTS</div><h2>What are you into?</h2></div><span class="section-count">01 / CATEGORIES</span></div>
+      <div class="category-grid" id="categoryGrid">
+        <button class="category-card cat-ai selected" data-category="All"><span class="category-symbol">✳</span><span class="category-name">All picks</span><span class="category-meta">Everything in one place</span><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-tech" data-category="Technology"><span class="category-symbol">⌘</span><span class="category-name">Technology</span><span class="category-meta">AI, apps & gadgets</span><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-games" data-category="Gaming"><span class="category-symbol">◈</span><span class="category-name">Gaming</span><span class="category-meta">Games worth playing</span><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-fashion" data-category="Fashion"><span class="category-symbol">◇</span><span class="category-name">Fashion</span><span class="category-meta">Brands & style</span><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-business" data-category="Business"><span class="category-symbol">▥</span><span class="category-name">Business</span><span class="category-meta">Companies & founders</span><span class="category-arrow">↗</span></button>
+        <button class="category-card cat-life" data-category="Lifestyle"><span class="category-symbol">✺</span><span class="category-name">Lifestyle</span><span class="category-meta">Culture & everyday</span><span class="category-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="section picks-section" id="trending">
+      <div class="section-heading picks-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE COMMUNITY IS TALKING</div><h2>Trending <span class="heading-muted">right now.</span></h2><p class="section-description">Explore the picks getting attention. Cast your vote and shape the list.</p></div><a class="text-link" href="#explore">Explore categories <span>↗</span></a></div>
+      <div class="filter-row"><div class="filter-tabs" id="filterTabs"><button class="filter-tab active" data-filter="All">All picks</button><button class="filter-tab" data-filter="Technology">Technology</button><button class="filter-tab" data-filter="Gaming">Gaming</button><button class="filter-tab" data-filter="Fashion">Fashion</button><button class="filter-tab" data-filter="Business">Business</button></div><span class="results-label" id="resultsLabel">SHOWING 8 PICKS</span></div>
+      <div class="picks-grid" id="picksGrid"></div>
+      <div class="empty-state" id="emptyState" hidden><div class="empty-symbol">⌕</div><h3>No picks found</h3><p>Try another search or category.</p><button class="outline-button" id="clearSearch">Clear search</button></div>
+      <div class="center-action"><button class="outline-button" id="showMore">Explore all picks <span>↗</span></button></div>
+    </section>
+
+    <section class="vote-banner">
+      <div class="vote-banner-pattern">✳</div><div class="vote-banner-content"><div class="eyebrow light-eyebrow"><span class="eyebrow-line"></span> THIS IS YOUR PLATFORM TOO</div><h2>Don't just browse.<br><span>Make the call.</span></h2><p>Think something deserves the top spot? Your vote helps shape the community ranking.</p><a href="#trending" class="banner-button">Cast your vote <span>↗</span></a></div>
+      <div class="vote-stat"><div class="stat-orbit">✳</div><div class="stat-label">THE POWER IS IN</div><div class="stat-big">your<br>hands<span>.</span></div><div class="stat-caption">Discover. Compare. Vote.</div></div>
+    </section>
+
+    <section class="section how-section" id="how-it-works">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SIMPLE AS THAT</div><h2>How TopPick works.</h2></div><span class="section-count">02 / THE PROCESS</span></div>
+      <div class="steps-grid"><article class="step"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Discover</h3><p>Explore hand-picked lists across the things you love.</p></article><article class="step"><span class="step-number">02</span><div class="step-icon">⇄</div><h3>Compare</h3><p>Check out the options and find what fits you best.</p></article><article class="step"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Vote</h3><p>Have a favourite? Cast your vote and make it count.</p></article></div>
+    </section>
+
+    <section class="community-section" id="community"><div class="community-inner"><div><div class="eyebrow"><span class="eyebrow-line"></span> GOT A GREAT PICK?</div><h2>Make it a <span>TopPick.</span></h2><p>Know something the community should discover? Suggest it for a future list.</p></div><a class="community-button" href="mailto:hello@toppick.example?subject=TopPick%20suggestion">Suggest a pick <span>↗</span></a></div></section>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="#"><span class="brand-mark">T</span><span>top<span class="brand-accent">pick</span><i>.</i></span></a><span class="footer-tagline">Discover. Compare. Vote.</span><span class="copyright">© 2026 TOPPICK. MADE FOR THE CURIOUS.</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

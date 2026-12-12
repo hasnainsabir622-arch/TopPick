@@ -71,4 +71,4 @@ body.light .research-note{background:#fff}
 @keyframes introLoad{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 @keyframes introFadeOut{to{opacity:0;visibility:hidden;filter:blur(12px)}}
 @media(max-width:600px){.intro-logo{gap:11px;letter-spacing:-3px}.intro-mark{border-radius:16px}.intro-kicker{font-size:8px;letter-spacing:2px}.intro-tagline{font-size:8px;letter-spacing:2.5px}.intro-skip{right:18px;bottom:18px}}
-@media(prefers-reduced-motion:reduce){.intro-content,.intro-kicker,.intro-logo,.intro-tagline,.intro-rule span,.intro-loading span{animation:none!important}.intro-screen{display:none}}
+@media(prefers-reduced-motion:reduce){.intro-content,.intro-kicker,.intro-logo,.intro-tagline,.intro-rule span,.intro-loading span{animation:none!important}.intro-screen{display:grid}.intro-screen canvas{display:none}}

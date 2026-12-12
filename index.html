@@ -143,7 +143,7 @@
     }
     function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);screen.classList.add('intro-exit');setTimeout(()=>screen.remove(),850);}
     skip.addEventListener('click',close);resize();window.addEventListener('resize',resize,{passive:true});
-    if(reduce){close();return;}raf=requestAnimationFrame(draw);
+    if(reduce){setTimeout(close,1800);return;}raf=requestAnimationFrame(draw);
   })();
   </script>
 

@@ -35,7 +35,8 @@ main{max-width:1180px;margin:auto;padding:42px 22px 70px}.eyebrow{color:var(--cy
 <div class="result"><small>Epoch</small><strong id="epochNow">0</strong></div><div class="result"><small>Accuracy</small><strong id="accuracy">—</strong></div><div class="result"><small>Loss</small><strong id="loss">—</strong></div><div class="result"><small>Status</small><strong id="trainStatus" style="font-size:17px">Ready</strong></div>
 <div class="math" id="trainNote" style="grid-column:1/-1">Choose a dataset and press Train model. This demo trains locally in your browser.</div>
 </div></div>
-</section>\n<section class="panel" style="margin-top:18px"><h2>What just happened?</h2><p class="sub">A simplified view of one forward pass.</p><div class="math" id="calculation">h = ReLU(W₁ × X + b₁) → output = sigmoid(W₂ × h + b₂)</div><p class="sub" style="margin:12px 0 0">This is an educational demo, not a trained AI model. Real networks can contain millions or billions of parameters.</p></section>
+</section>
+<section class="panel" style="margin-top:18px"><h2>What just happened?</h2><p class="sub">A simplified view of one forward pass.</p><div class="math" id="calculation">h = ReLU(W₁ × X + b₁) → output = sigmoid(W₂ × h + b₂)</div><p class="sub" style="margin:12px 0 0">This is an educational demo, not a trained AI model. Real networks can contain millions or billions of parameters.</p></section>
 </main><footer>Neural Lab · An educational experiment by TopPick</footer>
 <script>
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg',xs=[95,330,565],ys=[[120,230],[85,175,265],[175]],edges=$('edges'),nodes=$('nodes');
@@ -88,4 +89,5 @@ el('epochs').addEventListener('input',()=>{el('epochTarget').textContent=el('epo
 el('dataset').addEventListener('change',reset);el('newData').addEventListener('click',reset);
 el('train').addEventListener('click',()=>{if(training){training=false;if(timer)clearTimeout(timer);el('trainStatus').textContent='Paused';el('train').textContent='Resume training →';return}if(epoch>=target)reset();training=true;el('trainStatus').textContent='Training';el('train').textContent='Pause training';tick()});
 reset();
-})();\n</script></body></html>
+})();
+</script></body></html>

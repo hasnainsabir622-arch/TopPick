@@ -21,7 +21,21 @@ main{max-width:1180px;margin:auto;padding:42px 22px 70px}.eyebrow{color:var(--cy
 <div class="grid"><section class="panel" id="network"><h2>Live network</h2><p class="sub">A simplified network: 2 inputs → 3 hidden neurons → 1 output.</p><div class="network"><svg viewBox="0 0 660 340" role="img" aria-label="Two input neurons, three hidden neurons, one output neuron"><text x="95" y="25" text-anchor="middle" class="layer-label">INPUT</text><text x="330" y="25" text-anchor="middle" class="layer-label">HIDDEN LAYER</text><text x="565" y="25" text-anchor="middle" class="layer-label">OUTPUT</text><g id="edges"></g><g id="nodes"></g></svg></div><div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Positive weight</span><span><i class="dot" style="background:var(--orange)"></i>Negative weight</span><span><i class="dot" style="background:var(--green)"></i>Output</span></div></section>
 <aside class="panel"><h2>Try it yourself</h2><p class="sub">Adjust the inputs, then run a forward pass.</p><div class="control"><label for="x1">Input X₁ <strong id="v1">0.70</strong></label><input id="x1" type="range" min="0" max="1" step=".01" value=".7"></div><div class="control"><label for="x2">Input X₂ <strong id="v2">0.30</strong></label><input id="x2" type="range" min="0" max="1" step=".01" value=".3"></div><div class="speed-row"><label for="speed">Animation speed</label><strong id="speedValue">1.0×</strong></div><input id="speed" type="range" min="0.5" max="3" step="0.5" value="1"><button id="run">Run network →</button><button class="secondary" id="reset">Reset inputs</button><div class="result"><small>Network output (0 to 1)</small><strong id="output">0.000</strong><small id="interpret">Press Run network to calculate.</small></div></aside></div>
 <div class="steps"><article class="step"><div class="num">01 / INPUT</div><h3>Receive information</h3><p>Input neurons receive numerical data. Here, X₁ and X₂ are values between 0 and 1.</p></article><article class="step"><div class="num">02 / HIDDEN LAYER</div><h3>Combine and transform</h3><p>Each neuron multiplies inputs by weights, adds a bias, then applies ReLU activation.</p></article><article class="step"><div class="num">03 / OUTPUT</div><h3>Produce a prediction</h3><p>The output neuron combines hidden signals and uses sigmoid to produce a value between 0 and 1.</p></article></div>
-<section class="panel" style="margin-top:18px"><h2>What just happened?</h2><p class="sub">A simplified view of one forward pass.</p><div class="math" id="calculation">h = ReLU(W₁ × X + b₁) → output = sigmoid(W₂ × h + b₂)</div><p class="sub" style="margin:12px 0 0">This is an educational demo, not a trained AI model. Real networks can contain millions or billions of parameters.</p></section>
+
+<section class="panel" id="training" style="margin-top:18px">
+<h2>Train a neural network</h2><p class="sub">Choose a dataset and watch a small model learn its decision boundary.</p>
+<div class="train-controls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end">
+<div><label for="dataset" style="display:block;color:var(--muted);font-size:13px;margin-bottom:7px">Dataset</label><select id="dataset" style="width:100%;padding:11px;border-radius:9px;background:#0a1423;color:var(--text);border:1px solid var(--line)"><option value="circles">Circles</option><option value="spiral">Spiral</option><option value="xor">XOR</option><option value="blobs">Blobs</option></select></div>
+<div><label for="epochs" style="display:block;color:var(--muted);font-size:13px;margin-bottom:7px">Training epochs: <strong id="epochTarget">100</strong></label><input id="epochs" type="range" min="20" max="500" step="20" value="100"></div>
+<div><button id="train">Train model →</button><button class="secondary" id="newData">New data / Reset</button></div>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:16px;margin-top:18px">
+<div><canvas id="plot" width="640" height="480" style="width:100%;height:auto;border-radius:13px;border:1px solid var(--line);background:#0a1423;display:block"></canvas><div class="legend"><span><i class="dot" style="background:#62d8f5"></i>Class 0</span><span><i class="dot" style="background:#ffbf69"></i>Class 1</span><span>Background = model prediction</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start">
+<div class="result"><small>Epoch</small><strong id="epochNow">0</strong></div><div class="result"><small>Accuracy</small><strong id="accuracy">—</strong></div><div class="result"><small>Loss</small><strong id="loss">—</strong></div><div class="result"><small>Status</small><strong id="trainStatus" style="font-size:17px">Ready</strong></div>
+<div class="math" id="trainNote" style="grid-column:1/-1">Choose a dataset and press Train model. This demo trains locally in your browser.</div>
+</div></div>
+</section>\n<section class="panel" style="margin-top:18px"><h2>What just happened?</h2><p class="sub">A simplified view of one forward pass.</p><div class="math" id="calculation">h = ReLU(W₁ × X + b₁) → output = sigmoid(W₂ × h + b₂)</div><p class="sub" style="margin:12px 0 0">This is an educational demo, not a trained AI model. Real networks can contain millions or billions of parameters.</p></section>
 </main><footer>Neural Lab · An educational experiment by TopPick</footer>
 <script>
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg',xs=[95,330,565],ys=[[120,230],[85,175,265],[175]],edges=$('edges'),nodes=$('nodes');
@@ -42,4 +56,36 @@ later(()=>{allEdges.slice(0,6).forEach(e=>e.classList.remove('active'));hiddenNo
 later(()=>{allEdges.slice(6).forEach(e=>e.classList.remove('active'));outNode.classList.remove('pulse');outNode.classList.add('done');$('output').textContent=y.toFixed(3);$('interpret').textContent=y>=.5?'Demo output is above 0.5.':'Demo output is below 0.5.';$('calculation').textContent='Hidden activations = ['+h.map(v=>v.toFixed(2)).join(', ')+'] → sigmoid output = '+y.toFixed(3);},delay*3)}
 $('speed').addEventListener('input',()=>{$('speedValue').textContent=(+$('speed').value).toFixed(1)+'×'});
 $('run').addEventListener('click',run);['x1','x2'].forEach(id=>$(id).addEventListener('input',()=>{$('v'+id.slice(1)).textContent=(+$(id).value).toFixed(2)}));$('reset').addEventListener('click',()=>{$('x1').value=.7;$('x2').value=.3;$('speed').value=1;$('speedValue').textContent='1.0×';run()});run();
-</script></body></html>
+
+/* Local neural-network training playground */
+(()=>{
+const el=id=>document.getElementById(id),canvas=el('plot'),ctx=canvas.getContext('2d');
+let points=[],net=null,epoch=0,target=100,training=false,timer=null;
+const rand=(a,b)=>Math.random()*(b-a)+a,clamp=x=>Math.max(-1,Math.min(1,x)),sig=x=>1/(1+Math.exp(-Math.max(-30,Math.min(30,x))));
+function makeData(kind){let p=[],n=180;
+for(let i=0;i<n;i++){let x,y,label=i%2;
+if(kind==='circles'){let a=rand(0,Math.PI*2),r=label?rand(.48,.85):rand(.05,.36);x=Math.cos(a)*r;y=Math.sin(a)*r}
+else if(kind==='xor'){x=rand(-.95,.95);y=rand(-.95,.95);label=(x*y>0)?1:0}
+else if(kind==='blobs'){let cx=label?.48:-.48,cy=label?-.45:.45;x=rand(-.18,.18)+cx;y=rand(-.18,.18)+cy}
+else{let a=rand(0,Math.PI*4)+label*Math.PI,r=.08+.82*(a/(Math.PI*4));x=Math.cos(a)*r+rand(-.08,.08);y=Math.sin(a)*r+rand(-.08,.08)}
+p.push({x:clamp(x),y:clamp(y),label})}
+return p.sort(()=>Math.random()-.5)}
+function initNet(){return {w1:Array.from({length:8},()=>[rand(-1,1),rand(-1,1)]),b1:Array(8).fill(0),w2:Array.from({length:8},()=>rand(-1,1)),b2:0}}
+function forward(x,y){let h=net.w1.map((w,i)=>Math.tanh(w[0]*x+w[1]*y+net.b1[i])),z=h.reduce((a,v,i)=>a+v*net.w2[i],net.b2);return {h,p:sig(z)}}
+function draw(){let W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+if(net){let step=8;for(let py=0;py<H;py+=step)for(let px=0;px<W;px+=step){let x=px/W*2-1,y=1-py/H*2,q=forward(x,y).p;ctx.fillStyle=q>=.5?'rgba(255,191,105,'+(0.08+q*.17)+')':'rgba(98,216,245,'+(0.08+(1-q)*.17)+')';ctx.fillRect(px,py,step,step)}}
+ctx.strokeStyle='#263954';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+points.forEach(d=>{let x=(d.x+1)*W/2,y=(1-d.y)*H/2;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=d.label?'#ffbf69':'#62d8f5';ctx.fill();ctx.strokeStyle='#08111f';ctx.lineWidth=1.5;ctx.stroke()})}
+function evaluate(){let loss=0,correct=0;points.forEach(d=>{let p=forward(d.x,d.y).p;loss-=d.label?Math.log(p+1e-9):Math.log(1-p+1e-9);if((p>=.5)===(d.label===1))correct++});return {loss:loss/points.length,acc:correct/points.length}}
+function trainEpoch(){let gw1=net.w1.map(()=>[0,0]),gb1=Array(8).fill(0),gw2=Array(8).fill(0),gb2=0;
+points.forEach(d=>{let {h,p}=forward(d.x,d.y),dz=p-d.label;gb2+=dz;h.forEach((v,i)=>{gw2[i]+=dz*v;let dh=dz*net.w2[i]*(1-v*v);gw1[i][0]+=dh*d.x;gw1[i][1]+=dh*d.y;gb1[i]+=dh})});
+let lr=.65/points.length;net.w1.forEach((w,i)=>{w[0]-=lr*gw1[i][0];w[1]-=lr*gw1[i][1];net.b1[i]-=lr*gb1[i];net.w2[i]-=lr*gw2[i]});net.b2-=lr*gb2}
+function update(){let m=evaluate();el('epochNow').textContent=epoch;el('accuracy').textContent=(m.acc*100).toFixed(1)+'%';el('loss').textContent=m.loss.toFixed(3);draw()}
+function stop(){training=false;if(timer)clearTimeout(timer);timer=null;el('train').textContent='Train again →';el('trainStatus').textContent='Complete'}
+function tick(){if(!training)return;let batch=Math.min(5,target-epoch);for(let i=0;i<batch;i++){trainEpoch();epoch++}update();if(epoch>=target){stop();el('trainNote').textContent='Training finished. Accuracy and loss are measured on this demo dataset.';return}timer=setTimeout(tick,35)}
+function reset(){if(timer)clearTimeout(timer);training=false;epoch=0;target=+el('epochs').value;points=makeData(el('dataset').value);net=initNet();el('epochNow').textContent='0';el('accuracy').textContent='—';el('loss').textContent='—';el('trainStatus').textContent='Ready';el('train').textContent='Train model →';el('trainNote').textContent='Fresh dataset generated. Press Train model to begin.';draw()}
+el('epochs').addEventListener('input',()=>{el('epochTarget').textContent=el('epochs').value});
+el('dataset').addEventListener('change',reset);el('newData').addEventListener('click',reset);
+el('train').addEventListener('click',()=>{if(training){training=false;if(timer)clearTimeout(timer);el('trainStatus').textContent='Paused';el('train').textContent='Resume training →';return}if(epoch>=target)reset();training=true;el('trainStatus').textContent='Training';el('train').textContent='Pause training';tick()});
+reset();
+})();\n</script></body></html>

@@ -11,8 +11,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .robotics-intro{position:fixed;inset:0;z-index:100000;background:#05080d;overflow:hidden;display:grid;place-items:center}
+    .robotics-intro video{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;background:#05080d}
+    .robotics-intro[hidden],.robotics-intro video[hidden]{display:none}
+    .robotics-shade{position:absolute;inset:0;background:linear-gradient(90deg,#05080d9c,transparent 65%),linear-gradient(0deg,#05080d99,transparent 45%),radial-gradient(ellipse at center,transparent 35%,#05080d70 100%);pointer-events:none}
+    .robotics-caption{position:absolute;left:7%;bottom:12%;z-index:2;color:#f4f6ef;font:600 clamp(22px,4vw,42px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-1.5px;text-shadow:0 3px 24px #000}
+    .robotics-caption small{display:block;color:#c4f269;font:800 9px 'DM Sans',sans-serif;letter-spacing:3px;margin-bottom:14px}
+    .robotics-skip{position:absolute;right:28px;bottom:25px;z-index:3;border:1px solid #ffffff55;background:#080d14b8;color:#fff;border-radius:4px;padding:10px 14px;font-size:9px;letter-spacing:1.5px;font-weight:800;cursor:pointer}
+    .robotics-skip:hover{border-color:#c4f269;color:#c4f269}
+    .robotics-exit{animation:roboticsFade .65s ease forwards;pointer-events:none}
+    @keyframes roboticsFade{to{opacity:0;visibility:hidden}}
+    @media(prefers-reduced-motion:reduce){.robotics-intro{display:none}}
+  </style>
 </head>
 <body>
+
+  <div class="robotics-intro" id="roboticsIntro" aria-label="Robotics opening video">
+    <video id="humanoidVideo" autoplay muted playsinline preload="auto" src="https://www.pexels.com/download/video/8087021/"></video>
+    <video id="robotArmVideo" muted playsinline preload="auto" hidden src="https://www.pexels.com/download/video/32386519/"></video>
+    <div class="robotics-shade"></div>
+    <div class="robotics-caption"><small>THE FUTURE IS IN MOTION</small>Intelligence.<br>Built to move.</div>
+    <button class="robotics-skip" id="roboticsSkip" type="button">SKIP VIDEO ↗</button>
+  </div>
 
   <div class="intro-screen" id="introScreen" aria-label="TopPick introduction">
     <canvas id="introCanvas" aria-hidden="true"></canvas>
@@ -122,12 +144,17 @@
   <script>
   (() => {
     const screen=document.getElementById('introScreen');
+    const robotics=document.getElementById('roboticsIntro');
+    const humanoid=document.getElementById('humanoidVideo');
+    const robotArm=document.getElementById('robotArmVideo');
+    const roboticsSkip=document.getElementById('roboticsSkip');
+    if(screen && robotics) screen.style.display='none';
     const canvas=document.getElementById('introCanvas');
     const skip=document.getElementById('introSkip');
     if(!screen||!canvas)return;
     const ctx=canvas.getContext('2d');
     const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w=0,h=0,raf=0,closed=false,started=performance.now(),nodes=[];
+    let w=0,h=0,raf=0,closed=false,started=0,nodes=[],robotTimer=null,roboticsDone=false;
     function resize(){
       const dpr=Math.min(window.devicePixelRatio||1,1.6);w=window.innerWidth;h=window.innerHeight;
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -142,8 +169,27 @@
       if(now-started>4100)close();else raf=requestAnimationFrame(draw);
     }
     function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);screen.classList.add('intro-exit');setTimeout(()=>screen.remove(),850);}
+    function beginTopPickIntro(){
+      if(roboticsDone)return;roboticsDone=true;clearTimeout(robotTimer);
+      if(robotics){robotics.classList.add('robotics-exit');setTimeout(()=>robotics.remove(),700);}
+      screen.style.display='grid';started=performance.now();
+      if(reduce){setTimeout(close,1800);return;}
+      raf=requestAnimationFrame(draw);
+    }
+    function playRobotArms(){
+      if(roboticsDone)return;clearTimeout(robotTimer);
+      if(humanoid){humanoid.pause();humanoid.hidden=true;}
+      if(robotArm){robotArm.hidden=false;robotArm.play().then(()=>{robotTimer=setTimeout(beginTopPickIntro,6500);}).catch(beginTopPickIntro);}
+      else beginTopPickIntro();
+    }
+    if(robotics && humanoid && robotArm && !reduce){
+      humanoid.addEventListener('error',playRobotArms,{once:true});
+      robotArm.addEventListener('error',beginTopPickIntro,{once:true});
+      roboticsSkip.addEventListener('click',beginTopPickIntro);
+      humanoid.play().then(()=>{robotTimer=setTimeout(playRobotArms,6500);}).catch(playRobotArms);
+      robotTimer=setTimeout(beginTopPickIntro,15000);
+    } else beginTopPickIntro();
     skip.addEventListener('click',close);resize();window.addEventListener('resize',resize,{passive:true});
-    if(reduce){setTimeout(close,1800);return;}raf=requestAnimationFrame(draw);
   })();
   </script>
 

@@ -13,28 +13,21 @@
   <link rel="stylesheet" href="styles.css">
 
   <style>
-    .robotics-intro{position:fixed;inset:0;z-index:100000;background:#05080d;overflow:hidden;display:grid;place-items:center}
-    .robotics-intro video{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;background:#05080d}
-    .robotics-intro[hidden],.robotics-intro video[hidden]{display:none}
-    .robotics-shade{position:absolute;inset:0;background:linear-gradient(90deg,#05080d9c,transparent 65%),linear-gradient(0deg,#05080d99,transparent 45%),radial-gradient(ellipse at center,transparent 35%,#05080d70 100%);pointer-events:none}
-    .robotics-caption{position:absolute;left:7%;bottom:12%;z-index:2;color:#f4f6ef;font:600 clamp(22px,4vw,42px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-1.5px;text-shadow:0 3px 24px #000}
-    .robotics-caption small{display:block;color:#c4f269;font:800 9px 'DM Sans',sans-serif;letter-spacing:3px;margin-bottom:14px}
-    .robotics-skip{position:absolute;right:28px;bottom:25px;z-index:3;border:1px solid #ffffff55;background:#080d14b8;color:#fff;border-radius:4px;padding:10px 14px;font-size:9px;letter-spacing:1.5px;font-weight:800;cursor:pointer}
-    .robotics-skip:hover{border-color:#c4f269;color:#c4f269}
-    .robotics-exit{animation:roboticsFade .65s ease forwards;pointer-events:none}
-    @keyframes roboticsFade{to{opacity:0;visibility:hidden}}
-    @media(prefers-reduced-motion:reduce){.robotics-intro{display:none}}
+    .ai-motion-stage{position:relative;isolation:isolate;height:clamp(260px,34vw,440px);overflow:hidden;background:#050910;border-bottom:1px solid #ffffff12}
+    .ai-motion-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .ai-motion-overlay{position:absolute;inset:0;background:linear-gradient(90deg,#050910 0%,#050910e8 30%,#05091035 70%,#05091055 100%),linear-gradient(0deg,#050910a8,transparent 45%);pointer-events:none}
+    .ai-motion-copy{position:absolute;z-index:2;left:max(6%,calc((100% - 1200px)/2));top:50%;transform:translateY(-50%);max-width:470px;pointer-events:none}
+    .ai-motion-kicker{font:800 9px 'DM Sans',sans-serif;letter-spacing:3px;color:#c4f269;margin-bottom:17px}
+    .ai-motion-copy h2{font:600 clamp(28px,4.4vw,55px)/.98 'Space Grotesk',sans-serif;letter-spacing:-2px;color:#f5f7f2;margin:0 0 15px}
+    .ai-motion-copy h2 span{color:#c4f269}
+    .ai-motion-copy p{font:400 13px/1.7 'DM Sans',sans-serif;color:#aeb9c4;margin:0;max-width:350px}
+    .ai-motion-tag{position:absolute;z-index:2;right:26px;bottom:20px;color:#d5e7c5;font:700 8px 'DM Sans',sans-serif;letter-spacing:2px;border:1px solid #c4f26955;padding:9px 12px;background:#07100c88}
+    .ai-motion-live{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c4f269;margin-right:8px;box-shadow:0 0 12px #c4f269}
+    @media(max-width:640px){.ai-motion-stage{height:310px}.ai-motion-copy{left:22px;right:20px;top:35%;transform:none}.ai-motion-copy h2{font-size:34px}.ai-motion-tag{right:14px;bottom:12px;font-size:7px}}
+    @media(prefers-reduced-motion:reduce){.ai-motion-stage canvas{opacity:.75}}
   </style>
 </head>
 <body>
-
-  <div class="robotics-intro" id="roboticsIntro" aria-label="Robotics opening video">
-    <video id="humanoidVideo" autoplay muted playsinline preload="auto" src="https://videos.pexels.com/video-files/8087021/8087021-hd_1920_1080_25fps.mp4"></video>
-    <video id="robotArmVideo" muted playsinline preload="auto" hidden src="https://videos.pexels.com/video-files/32386519/32386519-hd_1920_1080_25fps.mp4"></video>
-    <div class="robotics-shade"></div>
-    <div class="robotics-caption"><small>THE FUTURE IS IN MOTION</small>Intelligence.<br>Built to move.</div>
-    <button class="robotics-skip" id="roboticsSkip" type="button">SKIP VIDEO ↗</button>
-  </div>
 
   <div class="intro-screen" id="introScreen" aria-label="TopPick introduction">
     <canvas id="introCanvas" aria-hidden="true"></canvas>
@@ -62,6 +55,16 @@
   </header>
 
   <main>
+    <section class="ai-motion-stage" aria-label="Animated AI robotics concept">
+      <canvas id="aiMotionCanvas" aria-hidden="true"></canvas>
+      <div class="ai-motion-overlay"></div>
+      <div class="ai-motion-copy">
+        <div class="ai-motion-kicker"><span class="ai-motion-live"></span> TOPPICK · FUTURE FRONTIER</div>
+        <h2>Beyond the<br><span>ordinary.</span></h2>
+        <p>An imagined future where intelligence meets machines. Explore what comes next.</p>
+      </div>
+      <div class="ai-motion-tag">AI MOTION CONCEPT · 01</div>
+    </section>
     <section class="hero">
       <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
       <div class="hero-content">
@@ -143,53 +146,58 @@
 
   <script>
   (() => {
-    const screen=document.getElementById('introScreen');
-    const robotics=document.getElementById('roboticsIntro');
-    const humanoid=document.getElementById('humanoidVideo');
-    const robotArm=document.getElementById('robotArmVideo');
-    const roboticsSkip=document.getElementById('roboticsSkip');
-    if(screen && robotics) screen.style.display='none';
-    const canvas=document.getElementById('introCanvas');
-    const skip=document.getElementById('introSkip');
-    if(!screen||!canvas)return;
-    const ctx=canvas.getContext('2d');
-    const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w=0,h=0,raf=0,closed=false,started=0,nodes=[],robotTimer=null,roboticsDone=false;
-    function resize(){
-      const dpr=Math.min(window.devicePixelRatio||1,1.6);w=window.innerWidth;h=window.innerHeight;
-      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-      const count=Math.max(34,Math.min(76,Math.round(w*h/17000)));
-      nodes=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,r:Math.random()*1.7+.5}));
+    const canvas=document.getElementById('aiMotionCanvas');
+    if(canvas){
+      const ctx=canvas.getContext('2d');
+      let w=0,h=0,dpr=1,raf=0,t=0,points=[];
+      const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function resize(){
+        const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;dpr=Math.min(window.devicePixelRatio||1,1.5);
+        canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+        points=Array.from({length:42},(_,i)=>({a:Math.random()*Math.PI*2,r:35+Math.random()*Math.min(w,h)*.34,s:.15+Math.random()*.45,o:Math.random()*.8+.2}));
+      }
+      function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
+      function draw(){
+        t+=.008;ctx.clearRect(0,0,w,h);
+        const cx=w*.75,cy=h*.52,scale=Math.min(w,h)/330;
+        ctx.strokeStyle='rgba(145,190,145,.10)';ctx.lineWidth=1;
+        for(let i=0;i<14;i++){const y=(h*.15+i*h*.075+(t*16)%h)%h;ctx.beginPath();ctx.moveTo(w*.42,y);ctx.lineTo(w,y);ctx.stroke();}
+        for(let i=0;i<15;i++){const x=w*.48+i*w*.04;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+        glow(cx,cy,Math.min(w,h)*.55,'rgba(34,110,105,.16)');
+        points.forEach((p,i)=>{const a=p.a+t*p.s*.45,x=cx+Math.cos(a)*p.r,y=cy+Math.sin(a)*p.r*.62;ctx.beginPath();ctx.arc(x,y,1.1+p.o,0,Math.PI*2);ctx.fillStyle='rgba(197,242,132,'+(.3+p.o*.55)+')';ctx.fill();if(i%2===0){const q=points[(i+7)%points.length],b=q.a+t*q.s*.45,qx=cx+Math.cos(b)*q.r,qy=cy+Math.sin(b)*q.r*.62;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(qx,qy);ctx.strokeStyle='rgba(180,235,145,.13)';ctx.stroke();}});
+        // Stylized synthetic humanoid silhouette, drawn as a luminous wireframe.
+        ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+        ctx.shadowBlur=18;ctx.shadowColor='#9bdc9b';ctx.strokeStyle='rgba(192,235,174,.72)';ctx.lineWidth=1.4;
+        const pulse=1+Math.sin(t*2)*.018;
+        ctx.beginPath();ctx.ellipse(0,-58,31*pulse,39/pulse,0,0,Math.PI*2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(-22,-78);ctx.quadraticCurveTo(0,-101,22,-78);ctx.moveTo(-20,-52);ctx.quadraticCurveTo(0,-42,20,-52);ctx.stroke();
+        ctx.fillStyle='#c4f269';ctx.shadowBlur=12;ctx.fillRect(-14,-62,8,2.5);ctx.fillRect(6,-62,8,2.5);
+        ctx.beginPath();ctx.moveTo(-20,-19);ctx.lineTo(-43,8);ctx.lineTo(-40,65);ctx.moveTo(20,-19);ctx.lineTo(43,8);ctx.lineTo(40,65);ctx.moveTo(-20,-19);ctx.lineTo(20,-19);ctx.lineTo(28,45);ctx.lineTo(0,66);ctx.lineTo(-28,45);ctx.closePath();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(-43,8);ctx.lineTo(-68,43);ctx.lineTo(-83,82);ctx.moveTo(43,8);ctx.lineTo(68,43);ctx.lineTo(83,82);ctx.moveTo(-28,45);ctx.lineTo(-32,103);ctx.lineTo(-42,146);ctx.moveTo(28,45);ctx.lineTo(32,103);ctx.lineTo(42,146);ctx.stroke();
+        ctx.beginPath();ctx.ellipse(-83,84,7,11,-.2,0,Math.PI*2);ctx.ellipse(83,84,7,11,.2,0,Math.PI*2);ctx.stroke();
+        for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-17+i*8,-12);ctx.lineTo(-13+i*6,34);ctx.strokeStyle='rgba(196,242,105,.25)';ctx.stroke();}
+        ctx.restore();
+        // A moving mechanical arm motif on the far right.
+        ctx.save();ctx.translate(w*.94,h*.63);ctx.scale(scale*.9,scale*.9);ctx.strokeStyle='rgba(196,242,105,.68)';ctx.lineWidth=4;ctx.shadowBlur=14;ctx.shadowColor='#c4f269';
+        const swing=Math.sin(t*1.15)*13;
+        ctx.beginPath();ctx.moveTo(-95,100);ctx.lineTo(-70,45);ctx.lineTo(-35,5+swing);ctx.lineTo(4,-24+swing);ctx.lineTo(28,-68+swing);ctx.stroke();
+        [[-70,45],[-35,5+swing],[4,-24+swing],[28,-68+swing]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#0a1414';ctx.fill();ctx.stroke();});
+        ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(28,-68+swing);ctx.lineTo(42,-85+swing);ctx.moveTo(28,-68+swing);ctx.lineTo(47,-62+swing);ctx.stroke();ctx.restore();
+        const scan=(t*36)%h;const grad=ctx.createLinearGradient(0,scan-20,0,scan+20);grad.addColorStop(0,'transparent');grad.addColorStop(.5,'rgba(196,242,105,.09)');grad.addColorStop(1,'transparent');ctx.fillStyle=grad;ctx.fillRect(0,scan-20,w,40);
+        if(!reduced)raf=requestAnimationFrame(draw);
+      }
+      resize();draw();window.addEventListener('resize',resize,{passive:true});
+      if(reduced){ctx.globalAlpha=.85;}
     }
-    function draw(now){
-      if(closed)return;ctx.clearRect(0,0,w,h);const reveal=Math.min(1,(now-started)/900);
-      for(let i=0;i<nodes.length;i++){const p=nodes[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
-        for(let j=i+1;j<nodes.length;j++){const q=nodes[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<150){ctx.strokeStyle='rgba(159,220,135,'+((1-dist/150)*.20*reveal)+')';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}
-        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(198,244,125,'+(.25+.55*reveal)+')';ctx.fill();}
-      if(now-started>4100)close();else raf=requestAnimationFrame(draw);
-    }
-    function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);screen.classList.add('intro-exit');setTimeout(()=>screen.remove(),850);}
-    function beginTopPickIntro(){
-      if(roboticsDone)return;roboticsDone=true;clearTimeout(robotTimer);
-      if(robotics){robotics.classList.add('robotics-exit');setTimeout(()=>robotics.remove(),700);}
-      screen.style.display='grid';started=performance.now();
-      if(reduce){setTimeout(close,1800);return;}
-      raf=requestAnimationFrame(draw);
-    }
-    function playRobotArms(){
-      if(roboticsDone)return;clearTimeout(robotTimer);
-      if(humanoid){humanoid.pause();humanoid.hidden=true;}
-      if(robotArm){robotArm.hidden=false;robotArm.play().then(()=>{robotTimer=setTimeout(beginTopPickIntro,6500);}).catch(beginTopPickIntro);}
-      else beginTopPickIntro();
-    }
-    if(robotics && humanoid && robotArm && !reduce){
-      humanoid.addEventListener('error',playRobotArms,{once:true});
-      robotArm.addEventListener('error',beginTopPickIntro,{once:true});
-      roboticsSkip.addEventListener('click',beginTopPickIntro);
-      humanoid.play().then(()=>{robotTimer=setTimeout(playRobotArms,6500);}).catch(playRobotArms);
-      robotTimer=setTimeout(beginTopPickIntro,15000);
-    } else beginTopPickIntro();
-    skip.addEventListener('click',close);resize();window.addEventListener('resize',resize,{passive:true});
+    const screen=document.getElementById('introScreen'),canvasIntro=document.getElementById('introCanvas'),skip=document.getElementById('introSkip');
+    if(!screen||!canvasIntro)return;
+    const ctx=canvasIntro.getContext('2d'),reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w=0,h=0,raf=0,started=0,closed=false,nodes=[];
+    function resizeIntro(){const dpr=Math.min(window.devicePixelRatio||1,1.6);w=window.innerWidth;h=window.innerHeight;canvasIntro.width=Math.round(w*dpr);canvasIntro.height=Math.round(h*dpr);canvasIntro.style.width=w+'px';canvasIntro.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.max(34,Math.min(76,Math.round(w*h/17000)));nodes=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,r:Math.random()*1.7+.5}));}
+    function drawIntro(now){if(closed)return;ctx.clearRect(0,0,w,h);const reveal=Math.min(1,(now-started)/900);for(let i=0;i<nodes.length;i++){const p=nodes[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;for(let j=i+1;j<nodes.length;j++){const q=nodes[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<150){ctx.strokeStyle='rgba(159,220,135,'+((1-dist/150)*.20*reveal)+')';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(198,244,125,'+(.25+.55*reveal)+')';ctx.fill();}if(now-started>4100)closeIntro();else raf=requestAnimationFrame(drawIntro);}
+    function closeIntro(){if(closed)return;closed=true;cancelAnimationFrame(raf);screen.classList.add('intro-exit');setTimeout(()=>screen.remove(),850);}
+    function startIntro(){started=performance.now();if(reduce){setTimeout(closeIntro,1200);return;}raf=requestAnimationFrame(drawIntro);}
+    skip?.addEventListener('click',closeIntro);resizeIntro();window.addEventListener('resize',resizeIntro,{passive:true});startIntro();
   })();
   </script>
 
